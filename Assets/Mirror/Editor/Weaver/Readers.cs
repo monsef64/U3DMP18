@@ -370,7 +370,7 @@ namespace Mirror.Weaver
         }
 
         // Save a delegate for each one of the readers into Reader<T>.read
-        internal void InitializeReaders(ILProcessor worker)
+        internal void InitializeReaders(ILProcessor worker, bool onlyIfNull = false)
         {
             ModuleDefinition module = assembly.MainModule;
 
@@ -387,6 +387,16 @@ namespace Mirror.Weaver
                 TypeReference targetType = kvp.Key;
                 MethodReference readFunc = kvp.Value;
 
+                GenericInstanceType genericInstance = genericReaderClassRef.MakeGenericInstanceType(targetType);
+                FieldReference specializedField = fieldRef.SpecializeField(assembly.MainModule, genericInstance);
+                Instruction alreadyRegistered = null;
+                if (onlyIfNull)
+                {
+                    alreadyRegistered = worker.Create(OpCodes.Nop);
+                    worker.Emit(OpCodes.Ldsfld, specializedField);
+                    worker.Emit(OpCodes.Brtrue, alreadyRegistered);
+                }
+
                 // create a Func<NetworkReader, T> delegate
                 worker.Emit(OpCodes.Ldnull);
                 worker.Emit(OpCodes.Ldftn, readFunc);
@@ -395,9 +405,9 @@ namespace Mirror.Weaver
                 worker.Emit(OpCodes.Newobj, funcConstructorInstance);
 
                 // save it in Reader<T>.read
-                GenericInstanceType genericInstance = genericReaderClassRef.MakeGenericInstanceType(targetType);
-                FieldReference specializedField = fieldRef.SpecializeField(assembly.MainModule, genericInstance);
                 worker.Emit(OpCodes.Stsfld, specializedField);
+                if (alreadyRegistered != null)
+                    worker.Append(alreadyRegistered);
             }
         }
     }

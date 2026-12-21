@@ -43,10 +43,14 @@ namespace Mirror.Tests.NetworkClients
         void InvokeObjectHideHandler(uint netId)
         {
             ushort msgType = NetworkMessageId<ObjectHideMessage>.Id;
-            using NetworkWriterPooled writer = NetworkWriterPool.Get();
-            writer.Write(new ObjectHideMessage { netId = netId });
-            using NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment());
-            NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, Channels.Reliable);
+            using (NetworkWriterPooled writer = NetworkWriterPool.Get())
+            {
+                writer.Write(new ObjectHideMessage { netId = netId });
+                using (NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment()))
+            {
+                    NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, Channels.Reliable);
+                }
+            }
         }
 
         // Branch: netId not present in NetworkClient.spawned — method exits immediately.

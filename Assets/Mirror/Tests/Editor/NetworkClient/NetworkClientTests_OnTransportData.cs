@@ -26,9 +26,11 @@ namespace Mirror.Tests.NetworkClients
             // Batcher writes: [double timestamp][varint(size)][bytes]
             Batcher batcher = new Batcher(ushort.MaxValue);
             batcher.AddMessage(messageSegment, 0);
-            using NetworkWriterPooled writer = NetworkWriterPool.Get();
-            batcher.GetBatch(writer);
-            return writer.ToArray();
+            using (NetworkWriterPooled writer = NetworkWriterPool.Get())
+            {
+                batcher.GetBatch(writer);
+                return writer.ToArray();
+            }
         }
 
         // ── Invalid batch (fewer than 8 bytes, can't read the timestamp) ────
@@ -104,17 +106,19 @@ namespace Mirror.Tests.NetworkClients
 
             // 0xBEEF = 48879 – a msgType with no registered handler.
             // Mirror WriteUShort is little-endian: byte[0]=0xEF, byte[1]=0xBE.
-            using NetworkWriterPooled msgWriter = NetworkWriterPool.Get();
-            msgWriter.WriteUShort(0xBEEF);
-            byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
+            using (NetworkWriterPooled msgWriter = NetworkWriterPool.Get())
+            {
+                msgWriter.WriteUShort(0xBEEF);
+                byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
 
-            // UnpackAndInvoke logs a warning first, then OnTransportData an error.
-            LogAssert.Expect(LogType.Warning,
-                new System.Text.RegularExpressions.Regex(
-                    @"Unknown message id: 48879\..*"));
-            LogAssert.Expect(LogType.Error,
-                "NetworkClient: failed to unpack and invoke message. Disconnecting.");
-            NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
+                // UnpackAndInvoke logs a warning first, then OnTransportData an error.
+                LogAssert.Expect(LogType.Warning,
+                    new System.Text.RegularExpressions.Regex(
+                        @"Unknown message id: 48879\..*"));
+                LogAssert.Expect(LogType.Error,
+                    "NetworkClient: failed to unpack and invoke message. Disconnecting.");
+                NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
+            }
         }
 
         [Test]
@@ -125,16 +129,18 @@ namespace Mirror.Tests.NetworkClients
 
             NetworkClient.exceptionsDisconnect = false;
 
-            using NetworkWriterPooled msgWriter = NetworkWriterPool.Get();
-            msgWriter.WriteUShort(0xBEEF);
-            byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
+            using (NetworkWriterPooled msgWriter = NetworkWriterPool.Get())
+            {
+                msgWriter.WriteUShort(0xBEEF);
+                byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
 
-            LogAssert.Expect(LogType.Warning,
-                new System.Text.RegularExpressions.Regex(
-                    @"Unknown message id: 48879\..*"));
-            LogAssert.Expect(LogType.Warning,
-                "NetworkClient: failed to unpack and invoke message.");
-            NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
+                LogAssert.Expect(LogType.Warning,
+                    new System.Text.RegularExpressions.Regex(
+                        @"Unknown message id: 48879\..*"));
+                LogAssert.Expect(LogType.Warning,
+                    "NetworkClient: failed to unpack and invoke message.");
+                NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
+            }
         }
 
         // ── isLoadingScene halts the processing loop ─────────────────────────
@@ -150,15 +156,17 @@ namespace Mirror.Tests.NetworkClients
             NetworkClient.RegisterHandler<LocalTestMessage>(_ => handlerCallCount++, false);
 
             // Build a valid batch containing one LocalTestMessage (msgType only, no fields).
-            using NetworkWriterPooled msgWriter = NetworkWriterPool.Get();
-            msgWriter.WriteUShort(NetworkMessageId<LocalTestMessage>.Id);
-            byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
+            using (NetworkWriterPooled msgWriter = NetworkWriterPool.Get())
+            {
+                msgWriter.WriteUShort(NetworkMessageId<LocalTestMessage>.Id);
+                byte[] batch = MakeValidBatch(msgWriter.ToArraySegment());
 
-            // The while-loop guard '!isLoadingScene' prevents any processing.
-            NetworkClient.isLoadingScene = true;
-            NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
+                // The while-loop guard '!isLoadingScene' prevents any processing.
+                NetworkClient.isLoadingScene = true;
+                NetworkClient.OnTransportData(new ArraySegment<byte>(batch), Channels.Reliable);
 
-            Assert.That(handlerCallCount, Is.EqualTo(0));
+                Assert.That(handlerCallCount, Is.EqualTo(0));
+            }
         }
     }
 }

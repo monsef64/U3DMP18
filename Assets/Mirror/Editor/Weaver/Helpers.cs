@@ -1,17 +1,16 @@
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using Mono.CecilX;
 
 namespace Mirror.Weaver
 {
     static class Helpers
     {
-        // This code is taken from SerializationWeaver
         public static string UnityEngineDllDirectoryName()
         {
-            string directoryName = Path.GetDirectoryName(Assembly.GetExecutingAssembly().CodeBase);
-            return directoryName?.Replace(@"file:\", "");
+            // Location is a filesystem path on Windows, macOS and Linux;
+            // CodeBase is a file URI and cannot be passed to Cecil as a path.
+            return Path.GetDirectoryName(typeof(UnityEngine.Object).Assembly.Location);
         }
 
         public static bool IsEditorAssembly(AssemblyDefinition currentAssembly)

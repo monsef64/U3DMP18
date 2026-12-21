@@ -44,6 +44,11 @@ namespace Mirror
         [ServerCallback]
         public virtual void SetHostVisibility(NetworkIdentity identity, bool visible)
         {
+#if !UNITY_2020_3_OR_NEWER
+            // Mirror.dll is not woven by the legacy compilation hook, so its
+            // ServerCallback guard must be applied in source on older editors.
+            if (!NetworkServer.active) return;
+#endif
             foreach (Renderer rend in identity.GetComponentsInChildren<Renderer>())
                 rend.enabled = visible;
 

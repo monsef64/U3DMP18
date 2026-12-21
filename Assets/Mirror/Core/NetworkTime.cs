@@ -55,8 +55,11 @@ namespace Mirror
         static NetworkTime() => stopwatch.Start();
         static double localFrameTime;
         public static double localTime => localFrameTime;
-        // older Unity doesn't have timeAsDouble, fall back to unscaled
-        public static double localScaledTime => localFrameTime;
+        // Unity 2018 has no double-precision scaled clock. Time.time is
+        // frame-cached and honors timeScale, unlike the unscaled stopwatch.
+        // It loses precision during long sessions, but preserves pause and
+        // slow-motion behavior.
+        public static double localScaledTime => Time.time;
 #endif
 
         /// <summary>The scaled time in seconds since the server started, synced to clients.</summary>

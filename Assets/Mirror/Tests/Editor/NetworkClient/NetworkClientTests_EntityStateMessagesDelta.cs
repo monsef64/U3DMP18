@@ -50,23 +50,27 @@ namespace Mirror.Tests.NetworkClients
         void InvokeUnreliableDeltaHandler(uint netId, byte baselineTick, int channelId)
         {
             ushort msgType = NetworkMessageId<EntityStateMessageUnreliableDelta>.Id;
-            using NetworkWriterPooled writer = NetworkWriterPool.Get();
-
-            // Nested block ensures payloadWriter's bytes are captured into the
-            // outer ArraySegment before payloadWriter is returned to the pool.
-            using (NetworkWriterPooled payloadWriter = NetworkWriterPool.Get())
+            using (NetworkWriterPooled writer = NetworkWriterPool.Get())
             {
-                Compression.CompressVarUInt(payloadWriter, 0UL);
-                writer.Write(new EntityStateMessageUnreliableDelta
-                {
-                    netId        = netId,
-                    baselineTick = baselineTick,
-                    payload      = payloadWriter.ToArraySegment()
-                });
-            }
 
-            using NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment());
-            NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, channelId);
+                // Nested block ensures payloadWriter's bytes are captured into the
+                // outer ArraySegment before payloadWriter is returned to the pool.
+                using (NetworkWriterPooled payloadWriter = NetworkWriterPool.Get())
+                {
+                    Compression.CompressVarUInt(payloadWriter, 0UL);
+                    writer.Write(new EntityStateMessageUnreliableDelta
+                    {
+                        netId        = netId,
+                        baselineTick = baselineTick,
+                        payload      = payloadWriter.ToArraySegment()
+                    });
+                }
+
+                using (NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment()))
+            {
+                    NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, channelId);
+                }
+            }
         }
 
         // Branch 1: correct channel, netId not present in spawned → silent no-op.

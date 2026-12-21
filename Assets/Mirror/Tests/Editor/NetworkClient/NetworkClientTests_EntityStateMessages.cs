@@ -32,24 +32,28 @@ namespace Mirror.Tests.NetworkClients
         void InvokeUnreliableBaselineHandler(uint netId, byte baselineTick, int channelId)
         {
             ushort msgType = NetworkMessageId<EntityStateMessageUnreliableBaseline>.Id;
-            using NetworkWriterPooled writer = NetworkWriterPool.Get();
-
-            // Build a minimal valid payload: dirty mask = 0, no component data.
-            // Use a nested block so the payloadWriter's bytes are copied into
-            // 'writer' before payloadWriter is returned to the pool.
-            using (NetworkWriterPooled payloadWriter = NetworkWriterPool.Get())
+            using (NetworkWriterPooled writer = NetworkWriterPool.Get())
             {
-                Compression.CompressVarUInt(payloadWriter, 0UL);
-                writer.Write(new EntityStateMessageUnreliableBaseline
-                {
-                    netId        = netId,
-                    baselineTick = baselineTick,
-                    payload      = payloadWriter.ToArraySegment()
-                });
-            }
 
-            using NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment());
-            NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, channelId);
+                // Build a minimal valid payload: dirty mask = 0, no component data.
+                // Use a nested block so the payloadWriter's bytes are copied into
+                // 'writer' before payloadWriter is returned to the pool.
+                using (NetworkWriterPooled payloadWriter = NetworkWriterPool.Get())
+                {
+                    Compression.CompressVarUInt(payloadWriter, 0UL);
+                    writer.Write(new EntityStateMessageUnreliableBaseline
+                    {
+                        netId        = netId,
+                        baselineTick = baselineTick,
+                        payload      = payloadWriter.ToArraySegment()
+                    });
+                }
+
+                using (NetworkReaderPooled reader = NetworkReaderPool.Get(writer.ToArraySegment()))
+            {
+                    NetworkClient.handlers[msgType].Invoke(NetworkClient.connection, reader, channelId);
+                }
+            }
         }
 
         // Branch: channelId != Channels.Reliable — logs error and returns early.

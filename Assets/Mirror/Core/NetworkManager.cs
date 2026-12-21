@@ -727,7 +727,7 @@ namespace Mirror
 
             // This tries to avoid missing transport errors and more clearly tells user what to fix.
             if (transport == null)
-                if (TryGetComponent(out Transport newTransport))
+                if (this.TryGetComponent(out Transport newTransport))
                 {
                     Debug.LogWarning($"No Transport assigned to Network Manager - Using {newTransport} found on same object.");
                     transport = newTransport;

@@ -10,6 +10,24 @@ namespace Mirror
 {
     public static class Extensions
     {
+#if !UNITY_2019_2_OR_NEWER
+        // TryGetComponent was added after Unity 2018. Keep both overloads so
+        // calls on GameObjects, Components and component interfaces work alike.
+        public static bool TryGetComponent<T>(this GameObject gameObject, out T component) where T : class
+        {
+            Component found = gameObject.GetComponent(typeof(T));
+            component = found as T;
+            return found != null && component != null;
+        }
+
+        public static bool TryGetComponent<T>(this Component source, out T component) where T : class
+        {
+            Component found = source.GetComponent(typeof(T));
+            component = found as T;
+            return found != null && component != null;
+        }
+#endif
+
         public static string ToHexString(this ArraySegment<byte> segment) =>
             BitConverter.ToString(segment.Array, segment.Offset, segment.Count);
 

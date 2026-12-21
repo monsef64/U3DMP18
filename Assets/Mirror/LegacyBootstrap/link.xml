@@ -1,0 +1,5 @@
+<linker>
+  <!-- The legacy weaver adds a runtime initializer to this assembly after
+       compilation. Preserve it even when game scripts do not reference it. -->
+  <assembly fullname="Mirror.LegacyBootstrap" preserve="all" />
+</linker>
