@@ -191,11 +191,11 @@ namespace Mirror.Weaver
             // it's not obvious why importing an attribute via reflection instead
             // of cecil would break anything. let's use cecil.
 
-            // to add a CustomAttribute, we need the attribute's constructor.
-            // in this case, there are two: empty, and RuntimeInitializeOnLoadType.
-            // we want the last one, with the type parameter.
-            MethodDefinition ctor = weaverTypes.runtimeInitializeOnLoadMethodAttribute.GetConstructors().Last();
-            //MethodDefinition ctor = weaverTypes.runtimeInitializeOnLoadMethodAttribute.GetConstructors().First();
+            // Constructor order is not guaranteed across Unity versions.
+            // Select the overload accepting RuntimeInitializeLoadType explicitly.
+            MethodDefinition ctor = weaverTypes.runtimeInitializeOnLoadMethodAttribute.GetConstructors()
+                .First(methodDefinition => methodDefinition.Parameters.Count == 1 &&
+                    methodDefinition.Parameters[0].ParameterType.FullName == typeof(RuntimeInitializeLoadType).FullName);
             // using ctor directly throws: ArgumentException: Member 'System.Void UnityEditor.InitializeOnLoadMethodAttribute::.ctor()' is declared in another module and needs to be imported
             // we need to import it first.
             CustomAttribute attribute = new CustomAttribute(assembly.MainModule.ImportReference(ctor));
@@ -250,8 +250,12 @@ namespace Mirror.Weaver
             // for debugging: add a log to see if initialized on load
             //worker.Emit(OpCodes.Ldstr, $"[InitReadWriters] called!");
             //worker.Emit(OpCodes.Call, Weaver.weaverTypes.logWarningReference);
-            writers.InitializeWriters(worker);
-            readers.InitializeReaders(worker);
+            // Unity 2018 offers no ordering between BeforeSceneLoad methods.
+            // The extra bootstrap must not overwrite a serializer that another
+            // assembly already registered before it ran.
+            bool isLegacyBootstrap = currentAssembly.Name.Name == "Mirror.LegacyBootstrap";
+            writers.InitializeWriters(worker, isLegacyBootstrap);
+            readers.InitializeReaders(worker, isLegacyBootstrap);
             worker.Emit(OpCodes.Ret);
 
             GeneratedCodeClass.Methods.Add(initReadWriters);

@@ -10,13 +10,14 @@ namespace Mirror
 {
     public static class WeaverFuse
     {
-        // this trick only works for ILPostProcessor.
-        // CompilationFinishedHook can't weaver Mirror.dll.
+        // ILPostProcessor flips this method while weaving Mirror.dll.
+        // The legacy hook cannot modify the loaded Mirror assembly, so check
+        // that the separately woven bootstrap registered a core message.
         public static bool Weaved() =>
 #if UNITY_2020_3_OR_NEWER
             false;
 #else
-            true;
+            Reader<ReadyMessage>.read != null && Writer<ReadyMessage>.write != null;
 #endif
     }
 }

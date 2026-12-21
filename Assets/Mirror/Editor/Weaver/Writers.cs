@@ -326,7 +326,7 @@ namespace Mirror.Weaver
         }
 
         // Save a delegate for each one of the writers into Writer{T}.write
-        internal void InitializeWriters(ILProcessor worker)
+        internal void InitializeWriters(ILProcessor worker, bool onlyIfNull = false)
         {
             ModuleDefinition module = assembly.MainModule;
 
@@ -343,6 +343,16 @@ namespace Mirror.Weaver
                 TypeReference targetType = kvp.Key;
                 MethodReference writeFunc = kvp.Value;
 
+                GenericInstanceType genericInstance = genericWriterClassRef.MakeGenericInstanceType(targetType);
+                FieldReference specializedField = fieldRef.SpecializeField(assembly.MainModule, genericInstance);
+                Instruction alreadyRegistered = null;
+                if (onlyIfNull)
+                {
+                    alreadyRegistered = worker.Create(OpCodes.Nop);
+                    worker.Emit(OpCodes.Ldsfld, specializedField);
+                    worker.Emit(OpCodes.Brtrue, alreadyRegistered);
+                }
+
                 // create a Action<NetworkWriter, T> delegate
                 worker.Emit(OpCodes.Ldnull);
                 worker.Emit(OpCodes.Ldftn, writeFunc);
@@ -351,9 +361,9 @@ namespace Mirror.Weaver
                 worker.Emit(OpCodes.Newobj, actionRefInstance);
 
                 // save it in Writer<T>.write
-                GenericInstanceType genericInstance = genericWriterClassRef.MakeGenericInstanceType(targetType);
-                FieldReference specializedField = fieldRef.SpecializeField(assembly.MainModule, genericInstance);
                 worker.Emit(OpCodes.Stsfld, specializedField);
+                if (alreadyRegistered != null)
+                    worker.Append(alreadyRegistered);
             }
         }
     }

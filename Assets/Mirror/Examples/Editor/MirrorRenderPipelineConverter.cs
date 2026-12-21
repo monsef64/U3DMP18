@@ -66,7 +66,11 @@ namespace Mirror.Examples.Editor
 
         private static RenderPipelineType DetectRenderPipeline()
         {
+#if UNITY_2021_2_OR_NEWER
             var pipeline = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+#else
+            var pipeline = UnityEngine.Rendering.GraphicsSettings.renderPipelineAsset;
+#endif
             return pipeline != null && pipeline.GetType().Name.Contains("Universal") ? RenderPipelineType.URP : RenderPipelineType.BuiltIn;
         }
 

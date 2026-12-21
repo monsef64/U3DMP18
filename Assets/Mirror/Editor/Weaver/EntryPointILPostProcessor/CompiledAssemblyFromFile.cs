@@ -1,3 +1,4 @@
+#if UNITY_2020_3_OR_NEWER
 // tests use WeaveAssembler, which uses AssemblyBuilder to Build().
 // afterwards ILPostProcessor weaves the build.
 // this works on windows, but build() does not run ILPP on mac atm.
@@ -29,3 +30,4 @@ namespace Mirror.Weaver
         }
     }
 }
+#endif

@@ -1,8 +1,13 @@
 using System;
 using System.Reflection;
 using NUnit.Framework;
+#if UNITY_2019_1_OR_NEWER
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
+#else
+using UnityEngine.Experimental.LowLevel;
+using UnityEngine.Experimental.PlayerLoop;
+#endif
 
 namespace Mirror.Tests
 {
@@ -241,6 +246,9 @@ namespace Mirror.Tests
         // RuntimeInitializeOnLoad
         // =====================================================================
 
+#if UNITY_2019_1_OR_NEWER
+        // Unity 2018 does not expose GetCurrentPlayerLoop, which these checks
+        // need in order to inspect and restore the active loop.
         // Verifies NetworkEarlyUpdate is appended to the end of EarlyUpdate.
         // Saves/restores the actual Unity player loop to avoid test pollution.
         [Test]
@@ -293,6 +301,8 @@ namespace Mirror.Tests
                 PlayerLoop.SetPlayerLoop(savedLoop);
             }
         }
+
+#endif
 
         // =====================================================================
         // NetworkEarlyUpdate / NetworkLateUpdate – edit mode early-return branch

@@ -42,6 +42,10 @@ namespace Mirror
         [ServerCallback]
         protected void RebuildAll()
         {
+#if !UNITY_2020_3_OR_NEWER
+            // The legacy hook does not weave Mirror.dll's ServerCallback.
+            if (!NetworkServer.active) return;
+#endif
             foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
             {
                 NetworkServer.RebuildObservers(identity, false);

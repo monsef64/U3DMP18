@@ -1,8 +1,7 @@
 {
     "name": "kcp2k",
-    "rootNamespace": "",
     "references": [
-        "GUID:30817c1a0e6d646d99c048fc403f5979"
+        "Mirror"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -10,7 +9,5 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+    "defineConstraints": []
 }

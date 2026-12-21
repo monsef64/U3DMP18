@@ -13,7 +13,6 @@ ignore:
   - "Assets/Mirror/Hosting/**"
   - "Assets/Mirror/Plugins/**"
   - "Assets/Mirror/Tests/**"
-  - "Assets/Mirror/Transports/Edgegap/**"
 
 comment:
   layout: "diff, flags, files"

@@ -1,15 +1,13 @@
-Mirror is a MMO Scale Networking library for Unity, used in uMMORPG, uSurvival and several MMO projects in development.
-
-*** IMPORTANT ***
-You must restart Unity after importing Mirror for the Components Menu to update!
+U3DMP18 is an in-progress Unity 2018.4.36f1 port of the current Mirror networking code.
 
 Requirements:
-    Unity 2019 / 2020 LTS
-    Runtime .Net 4.x (Project Settings > Player > Other Settings)
+    Unity 2018.4.36f1 (the port is not yet verified)
+    Scripting Runtime Version: .NET 4.x Equivalent
 
-Documentation:
+The project and examples originated in a newer Unity version. Some assets,
+editor integrations and transports may not work in Unity 2018 yet. Unity 2017
+support is not currently available. See the repository README for the migration
+status and known limitations.
+
+Mirror documentation:
     https://mirror-networking.gitbook.io/docs/
-
-Support:
-    Discord: https://discordapp.com/invite/N9QVxbM
-    Bug Reports: https://github.com/vis2k/Mirror/issues

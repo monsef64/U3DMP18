@@ -37,7 +37,7 @@ namespace Mirror.Examples.AdditiveLevels
         {
             // Setup the trigger volume to be smaller than the visibile portal
             // so players actually get inside it before triggering the scene change.
-            if (TryGetComponent(out CapsuleCollider capsuleCollider))
+            if (this.TryGetComponent(out CapsuleCollider capsuleCollider))
             {
                 capsuleCollider.isTrigger = true;
                 capsuleCollider.height = 1f;
@@ -54,7 +54,7 @@ namespace Mirror.Examples.AdditiveLevels
 
             // Make the trigger volume a bit larger on the server to ensure players
             // reliably trigger it before stopping movement on client.
-            if (TryGetComponent(out CapsuleCollider capsuleCollider))
+            if (this.TryGetComponent(out CapsuleCollider capsuleCollider))
                 capsuleCollider.radius += 0.05f;
         }
 

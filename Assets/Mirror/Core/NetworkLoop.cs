@@ -26,8 +26,13 @@
 //      to the beginning of PostLateUpdate doesn't actually work.
 using System;
 using UnityEngine;
+#if UNITY_2019_1_OR_NEWER
 using UnityEngine.LowLevel;
 using UnityEngine.PlayerLoop;
+#else
+using UnityEngine.Experimental.LowLevel;
+using UnityEngine.Experimental.PlayerLoop;
+#endif
 
 namespace Mirror
 {
@@ -55,7 +60,9 @@ namespace Mirror
         {
             // did we find the type? e.g. EarlyUpdate/PreLateUpdate/etc.
             if (playerLoop.type == playerLoopSystemType)
-                return Array.FindIndex(playerLoop.subSystemList, (elem => elem.updateDelegate == function));
+                return playerLoop.subSystemList != null
+                    ? Array.FindIndex(playerLoop.subSystemList, elem => elem.updateDelegate == function)
+                    : -1;
 
             // recursively keep looking
             if (playerLoop.subSystemList != null)
@@ -102,7 +109,8 @@ namespace Mirror
                 // make sure the function wasn't added yet.
                 // with domain reload disabled, it would otherwise be added twice:
                 // fixes: https://github.com/MirrorNetworking/Mirror/issues/3392
-                if (Array.FindIndex(playerLoop.subSystemList, (s => s.updateDelegate == function)) != -1)
+                if (playerLoop.subSystemList != null &&
+                    Array.FindIndex(playerLoop.subSystemList, s => s.updateDelegate == function) != -1)
                 {
                     // loop contains the function, so return true.
                     return true;
@@ -166,16 +174,29 @@ namespace Mirror
             // 2019 has GetCURRENTPlayerLoop which is safe to use without
             // breaking other custom system's custom loops.
             // see also: https://github.com/vis2k/Mirror/pull/2627/files
+#if UNITY_2019_1_OR_NEWER
             PlayerLoopSystem playerLoop = PlayerLoop.GetCurrentPlayerLoop();
+#else
+            // Unity 2018 only exposes the default loop.
+            PlayerLoopSystem playerLoop = PlayerLoop.GetDefaultPlayerLoop();
+#endif
 
             // add NetworkEarlyUpdate to the end of EarlyUpdate so it runs after
             // any Unity initializations but before the first Update/FixedUpdate
-            AddToPlayerLoop(NetworkEarlyUpdate, typeof(NetworkLoop), ref playerLoop, typeof(EarlyUpdate), AddMode.End);
+            bool addedEarly = AddToPlayerLoop(NetworkEarlyUpdate, typeof(NetworkLoop), ref playerLoop, typeof(EarlyUpdate), AddMode.End);
 
             // add NetworkLateUpdate to the end of PreLateUpdate so it runs after
             // LateUpdate(). adding to the beginning of PostLateUpdate doesn't
             // actually work.
-            AddToPlayerLoop(NetworkLateUpdate, typeof(NetworkLoop), ref playerLoop, typeof(PreLateUpdate), AddMode.End);
+            bool addedLate = AddToPlayerLoop(NetworkLateUpdate, typeof(NetworkLoop), ref playerLoop, typeof(PreLateUpdate), AddMode.End);
+
+            // Never install only half of Mirror's loop: that would silently
+            // leave transports receiving or sending without the other phase.
+            if (!addedEarly || !addedLate)
+            {
+                Debug.LogError("Mirror could not install its network player loop. Check the Unity version and other player-loop customizations.");
+                return;
+            }
 
             // set the new loop
             PlayerLoop.SetPlayerLoop(playerLoop);

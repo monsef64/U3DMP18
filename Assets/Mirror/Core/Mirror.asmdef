@@ -1,8 +1,7 @@
 {
     "name": "Mirror",
-    "rootNamespace": "",
     "references": [
-        "GUID:325984b52e4128546bc7558552f8b1d2"
+        "Mirror.CompilerSymbols"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
@@ -10,7 +9,5 @@
     "overrideReferences": false,
     "precompiledReferences": [],
     "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+    "defineConstraints": []
 }

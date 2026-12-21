@@ -37,16 +37,16 @@ namespace Mirror.Examples.PickupsDropsChilds
 
             base.OnValidate();
 
-            if (TryGetComponent(out Rigidbody rb))
+            if (this.TryGetComponent(out Rigidbody rb))
                 rb.isKinematic = true;
 
-            if (TryGetComponent(out NetworkTransformBase nt))
+            if (this.TryGetComponent(out NetworkTransformBase nt))
                 nt.syncDirection = SyncDirection.ServerToClient;
         }
 
         public override void OnStartServer()
         {
-            if (TryGetComponent(out Rigidbody rb))
+            if (this.TryGetComponent(out Rigidbody rb))
             {
                 rb.isKinematic = false;
                 rb.AddForce(direction * force, ForceMode.Impulse);

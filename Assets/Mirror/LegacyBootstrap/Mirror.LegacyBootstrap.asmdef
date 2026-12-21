@@ -1,0 +1,11 @@
+{
+    "name": "Mirror.LegacyBootstrap",
+    "references": ["Mirror"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": []
+}
